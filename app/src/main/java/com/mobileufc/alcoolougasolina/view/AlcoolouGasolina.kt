@@ -1,5 +1,9 @@
 package com.mobileufc.alcoolougasolina.view
 
+import android.widget.Toast
+import java.util.Locale
+import java.util.Date
+import java.text.SimpleDateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +26,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.navigation.NavHostController
@@ -29,22 +34,38 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-
+import com.mobileufc.alcoolougasolina.repository.PostoRepository
+import com.mobileufc.alcoolougasolina.model.Coordenadas
+import com.mobileufc.alcoolougasolina.model.Posto
+import java.util.UUID
 
 @Composable
-fun AlcoolouGasolina(navController: NavHostController) {
+fun AlcoolouGasolina(navController: NavHostController, idParaEdicao: String? = null) {
     var alcool by remember { mutableStateOf("") }
     var gasolina by remember { mutableStateOf("") }
     var nomeDoPosto by remember { mutableStateOf("") }
     var estadoChecado by remember { mutableStateOf(true) }
+    var textoResultado by remember { mutableStateOf("Vamos Calcular?") }
+    val context = LocalContext.current
+    val repository = remember { PostoRepository(context) }
 
+    LaunchedEffect(idParaEdicao) {
+        if (idParaEdicao != null) {
+            val posto = repository.buscarPostoPorId(idParaEdicao)
+            posto?.let {
+                alcool = it.precoAlcool.toString()
+                gasolina = it.precoGasolina.toString()
+                nomeDoPosto = it.nome
+            }
+        }
+    }
     Surface(
-        modifier = Modifier
-            .fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
     ) {
         Column(
@@ -57,7 +78,7 @@ fun AlcoolouGasolina(navController: NavHostController) {
             OutlinedTextField(
                 value = alcool,
                 onValueChange = { alcool = it },
-                label = { Text("Preço do Álcool") },
+                label = { Text("Preço do Álcool (R$)") },
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
             )
@@ -71,9 +92,9 @@ fun AlcoolouGasolina(navController: NavHostController) {
             OutlinedTextField(
                 value = nomeDoPosto,
                 onValueChange = { nomeDoPosto = it },
-                label = { Text("Nome do Posto (Opcional))") },
+                label = { Text("Nome do Posto (Opcional)") },
                 modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text)
             )
             Row(
                 modifier = Modifier
@@ -104,17 +125,40 @@ fun AlcoolouGasolina(navController: NavHostController) {
 
             Button(
                 onClick = {
+                    val precoAlcool = alcool.toDoubleOrNull()
+                    val precoGasolina = gasolina.toDoubleOrNull()
 
+                    if (precoAlcool != null && precoGasolina != null && precoGasolina > 0) {
+
+                        val rendimento = if (estadoChecado) 0.75 else 0.70
+                        val razao = precoAlcool / precoGasolina
+
+                        val melhorOpcao = if (razao <= rendimento) {
+                            "Melhor utilizar Álcool"
+                        } else {
+                            "Melhor utilizar Gasolina"
+                        }
+
+                        if (nomeDoPosto.isNotBlank()) {
+                            textoResultado = "$melhorOpcao no posto $nomeDoPosto!"
+                        } else {
+                            textoResultado = melhorOpcao
+                        }
+                    } else {
+                        textoResultado = "Por favor, insira valores numéricos válidos."
+                    }
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Calcular")
             }
+
             Text(
-                text = "Vamos Calcular?",
+                text = textoResultado,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 16.dp)
             )
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -122,9 +166,34 @@ fun AlcoolouGasolina(navController: NavHostController) {
                 horizontalArrangement = Arrangement.End
             ) {
                 FloatingActionButton(
-                    onClick = { navController.navigate("ListaDePostos/$nomeDoPosto") },
+                    onClick = {
+                        val pAlcool = alcool.toDoubleOrNull() ?: 0.0
+                        val pGasolina = gasolina.toDoubleOrNull() ?: 0.0
+
+                        if (nomeDoPosto.isNotBlank()) {
+                            // Gera a data atual no formato DD/MM/AAAA HH:mm
+                            val dataAtual = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date())
+
+                            val novoPosto = Posto(
+                                id = idParaEdicao ?: UUID.randomUUID().toString(),
+                                nome = nomeDoPosto,
+                                precoAlcool = pAlcool,
+                                precoGasolina = pGasolina,
+                                coordenadas = Coordenadas(-3.74, -38.57),
+                                dataCadastro = dataAtual
+                            )
+
+                            val salvoComSucesso = repository.salvarPosto(novoPosto)
+
+                            if (salvoComSucesso) {
+                                navController.navigate("ListaDePostos")
+                            } else {
+                                Toast.makeText(context, "Limite de 10 postos alcançado!", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    },
                 ) {
-                    Icon(Icons.Filled.Add, "Inserir Posto")
+                    Icon(Icons.Filled.Add, "Salvar Posto e Ver Lista")
                 }
             }
         }

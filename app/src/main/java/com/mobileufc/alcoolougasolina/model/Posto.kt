@@ -1,9 +1,10 @@
 package com.mobileufc.alcoolougasolina.model
 
 data class Posto(
+    val id: String = java.util.UUID.randomUUID().toString(),
     val nome:String,
-    val coordenadas: Coordenadas
-){
-    // Construtor secundário com coordenadas de Fortaleza
-    constructor(nome:String): this(nome, Coordenadas(41.40338, 2.17403))
-}
+    val precoAlcool: Double,
+    val precoGasolina: Double,
+    val coordenadas: Coordenadas,
+    val dataCadastro: String = ""
+)
