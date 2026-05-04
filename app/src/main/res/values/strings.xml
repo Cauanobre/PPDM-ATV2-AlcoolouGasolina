@@ -1,3 +1,26 @@
 <resources>
     <string name="app_name">AlcoolOuGasolina</string>
+
+    <string name="lista_precos">Álcool: R$ %1$s | Gasolina: R$ %2$s</string>
+    <string name="preco_alcool">Preço do Álcool (R$)</string>
+    <string name="preco_gasolina">Preço da Gasolina (R$)</string>
+    <string name="nome_posto">Nome do Posto (Opcional)</string>
+    <string name="calcular">Calcular</string>
+    <string name="ver_postos">Postos Salvos</string>
+    <string name="vamos_calcular">Vamos Calcular?</string>
+    <string name="melhor_alcool">Melhor utilizar Álcool</string>
+    <string name="melhor_gasolina">Melhor utilizar Gasolina</string>
+    <string name="no_posto">no posto</string>
+    <string name="valores_invalidos">Por favor, insira valores válidos.</string>
+    <string name="salvar_posto">Salvar Posto</string>
+    <string name="limite_alcancado">Limite de 10 postos alcançado!</string>
+    <string name="preencha_nome">Preencha o nome do posto para salvar</string>
+
+    <string name="titulo_lista">Meus Postos Salvos (%1$d/10)</string>
+    <string name="nenhum_posto">Nenhum posto salvo ainda.</string>
+    <string name="cadastrado_em">Cadastrado em: %1$s</string>
+    <string name="localizacao_lat_lng">Localização: Lat %1$s, Lng %2$s</string>
+    <string name="ver_mapa">📍 Ver Localização no Mapa</string>
+    <string name="editar">Editar</string>
+    <string name="excluir">Excluir</string>
 </resources>

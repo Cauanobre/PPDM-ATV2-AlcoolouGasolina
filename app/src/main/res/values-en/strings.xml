@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AlcoholOrGasoline</string>
+
+    <string name="lista_precos">Alcohol: $ %1$s | Gasoline: $ %2$s</string>
+    <string name="preco_alcool">Alcohol Price ($)</string>
+    <string name="preco_gasolina">Gasoline Price ($)</string>
+    <string name="nome_posto">Gas Station Name (Optional)</string>
+    <string name="calcular">Calculate</string>
+    <string name="ver_postos">Saved Stations</string>
+    <string name="vamos_calcular">Let\'s Calculate?</string> <string name="melhor_alcool">Better to use Alcohol</string>
+    <string name="melhor_gasolina">Better to use Gasoline</string>
+    <string name="no_posto">at station</string>
+    <string name="valores_invalidos">Please enter valid values.</string>
+    <string name="salvar_posto">Save Station</string>
+    <string name="limite_alcancado">Limit of 10 stations reached!</string>
+    <string name="preencha_nome">Fill in the station name to save</string>
+
+    <string name="titulo_lista">My Saved Stations (%1$d/10)</string>
+    <string name="nenhum_posto">No stations saved yet.</string>
+    <string name="cadastrado_em">Registered on: %1$s</string>
+    <string name="localizacao_lat_lng">Location: Lat %1$s, Lng %2$s</string>
+    <string name="ver_mapa">📍 View Location on Map</string>
+    <string name="editar">Edit</string>
+    <string name="excluir">Delete</string>
+</resources>
